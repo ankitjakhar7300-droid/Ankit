@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Loan Calculator & Receipt</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  body { font-family: Arial; background:#f7f7f7; padding:20px; }
+  .card { max-width:500px; margin:auto; background:white; padding:20px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.2); }
+  input, button { width:100%; padding:10px; margin:8px 0; border-radius:6px; border:1px solid #ccc; }
+  button { background:#007BFF; color:white; cursor:pointer; font-size:16px; }
+  button:hover { background:#0056b3; }
+  h2,h3 { text-align:center; }
+  .result { background:#f1f1f1; padding:10px; margin-top:10px; border-radius:6px; white-space:pre-line; }
+</style>
+</head>
+<body>
+<div class="card">
+<h2>💰 Loan Calculator & Receipt</h2>
+<p><b>Loan Provider:</b> Ankit</p>
+<p><b>Address:</b> Malhendi</p>
+
+<h3>Borrower Details</h3>
+<input type="text" id="borrower_name" placeholder="Borrower's Name">
+<input type="text" id="borrower_address" placeholder="Borrower's Address">
+<input type="text" id="borrower_mobile" placeholder="Mobile Number">
+
+<h3>Loan Details</h3>
+<input type="number" id="amount" placeholder="Amount (₹)">
+<input type="number" id="annual" placeholder="Annual Interest Rate (%)">
+<input type="number" id="months" placeholder="Time (Months)">
+
+<button onclick="calculate()">Generate Receipt</button>
+<button onclick="downloadPDF()">📄 Download PDF</button>
+<button onclick="shareWhatsApp()">📲 Share WhatsApp</button>
+<button onclick="shareSMS()">✉️ Share SMS</button>
+
+<div id="output" class="result">-- Receipt will appear here --</div>
+</div>
+
+<script>
+let receiptText = '';
+
+function calculate(){
+    let P = parseFloat(document.getElementById("amount").value) || 0;
+    let annual = parseFloat(document.getElementById("annual").value) || 0;
+    let months = parseFloat(document.getElementById("months").value) || 0;
+
+    let name = document.getElementById("borrower_name").value || "N/A";
+    let address = document.getElementById("borrower_address").value || "N/A";
+    let mobile = document.getElementById("borrower_mobile").value || "N/A";
+
+    let simple_rate = annual/12/100;
+    let SI = P*simple_rate*months;
+    let total_simple = P+SI;
+
+    let compound_rate = Math.pow(1+annual/100,1/12)-1;
+    let total_compound = P*Math.pow(1+compound_rate, months);
+    let CI = total_compound-P;
+
+    receiptText = 
+`🏦 Loan Provider: Ankit
+Address: Malhendi
+
+👤 Borrower: ${name}
+Address: ${address}
+Mobile: ${mobile}
+
+💰 Principal: ₹${P.toFixed(2)}
+Time: ${months} months
+
+📈 Simple Interest: ₹${SI.toFixed(2)}
+Total (Simple): ₹${total_simple.toFixed(2)}
+
+📊 Compound Interest: ₹${CI.toFixed(2)}
+Total (Compound): ₹${total_compound.toFixed(2)}`;
+
+    document.getElementById("output").innerText = receiptText;
+}
+
+// PDF download
+function downloadPDF(){
+    if(!receiptText){ alert("Please generate receipt first"); return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    let lines = receiptText.split('\n');
+    let y = 10;
+    lines.forEach(line => { doc.text(10,y,line); y+=7; });
+    doc.save("loan_receipt.pdf");
+}
+
+// WhatsApp share
+function shareWhatsApp(){
+    if(!receiptText){ alert("Generate receipt first"); return; }
+    let waURL = "https://wa.me/?text=" + encodeURIComponent(receiptText);
+    window.open(waURL,'_blank');
+}
+
+// SMS share (mobile)
+function shareSMS(){
+    if(!receiptText){ alert("Generate receipt first"); return; }
+    let smsURL = "sms:?&body=" + encodeURIComponent(receiptText);
+    window.location.href = smsURL;
+}
+</script>
+</body>
+</html>
